@@ -1,0 +1,19 @@
+# Conforma (Enterprise Contract) policy bundle for the Policy Gate (`ec validate image`).
+# Points at upstream conforma/policy, pinned to a commit — see ADR-0005. Scoped down to the
+# rule families this plain OpenShift Pipelines build can actually satisfy: signature +
+# provenance presence (attestation_type), git-sourced material provenance
+# (slsa_source_version_controlled), and SBOM attestation presence (sbom_spdx). CVE checking
+# is RHACS's job (Vulnerability Gate); trusted_task validates against Konflux's Trusted Task
+# registry, not applicable here.
+sources:
+  - name: policies
+    policy:
+      - git::github.com/conforma/policy.git//policy/lib?ref=3d8a3ca40605c25195dccf56156cf7286d04f106
+      - git::github.com/conforma/policy.git//policy/release?ref=3d8a3ca40605c25195dccf56156cf7286d04f106
+    data:
+      - git::github.com/release-engineering/rhtap-ec-policy.git//data?ref=702488ac775d8eb2333648054d3dc78537811594
+    config:
+      include:
+        - attestation_type
+        - slsa_source_version_controlled
+        - sbom_spdx
