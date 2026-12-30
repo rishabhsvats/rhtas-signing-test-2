@@ -5,6 +5,13 @@
 # (slsa_source_version_controlled), and SBOM attestation presence (sbom_spdx). CVE checking
 # is RHACS's job (Vulnerability Gate); trusted_task validates against Konflux's Trusted Task
 # registry, not applicable here.
+#
+# attestation_type.pipelinerun_attestation_found and .known_attestation_type_v2 are
+# excluded: both require a PipelineRun-scoped SLSA provenance attestation, which Chains can
+# only produce once the whole PipelineRun finishes — a structural impossibility when the
+# Policy Gate runs as a task inside that same PipelineRun (not a timing race ADR-0004's
+# retry can cover). This pipeline's provenance is TaskRun-scoped (attested per build-image
+# TaskRun), which the remaining, scope-generic attestation_type rules do verify.
 sources:
   - name: policies
     policy:
@@ -17,3 +24,6 @@ sources:
         - attestation_type
         - slsa_source_version_controlled
         - sbom_spdx
+      exclude:
+        - attestation_type.pipelinerun_attestation_found
+        - attestation_type.known_attestation_type_v2
